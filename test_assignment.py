@@ -28,80 +28,96 @@ def read_file(path):
     return text
 
 
-def test1_read_file(tmp_path):
-    path = make_file(tmp_path, "hello.txt", "Hello\nWorld\n")
-    assert assignment.ReadFile(path) == "Hello\nWorld\n"
+def test1_count_words(tmp_path):
+    path = make_file(tmp_path, "story.txt", "The cat sat\non the mat\n")
+    assert assignment.CountWords(path) == 6
+    path = make_file(tmp_path, "spaces.txt", "  Hello    world  \n\n  again ")
+    assert assignment.CountWords(path) == 3
+
+
+def test1_empty_file(tmp_path):
     path = make_file(tmp_path, "empty.txt", "")
-    assert assignment.ReadFile(path) == ""
+    assert assignment.CountWords(path) == 0
 
 
 def test1_file_not_found(tmp_path, capsys):
-    assert assignment.ReadFile(str(tmp_path / "missing.txt")) == ""
+    assert assignment.CountWords(str(tmp_path / "missing.txt")) == -1
     assert capsys.readouterr().out == "File not found\n"
-    assert uses_try(assignment.ReadFile), "ReadFile() must use try / except."
+    assert uses_try(assignment.CountWords), "CountWords() must use try / except."
 
 
-def test2_read_number(tmp_path):
-    path = make_file(tmp_path, "number.txt", "42\n")
-    assert assignment.ReadNumber(path) == 42
-    path = make_file(tmp_path, "negative.txt", "-7")
-    assert assignment.ReadNumber(path) == -7
+def test2_average(tmp_path):
+    path = make_file(tmp_path, "marks.txt", "10\n20\n30\n")
+    assert assignment.AverageOfFile(path) == 20
+    path = make_file(tmp_path, "marks2.txt", "1\n2\n2\n")
+    assert assignment.AverageOfFile(path) == 1.67
+
+
+def test2_skips_bad_lines(tmp_path):
+    path = make_file(tmp_path, "marks.txt", "10\nabc\n\n4.5\n-4\n20")
+    assert assignment.AverageOfFile(path) == 8.67
+
+
+def test2_no_numbers(tmp_path, capsys):
+    path = make_file(tmp_path, "words.txt", "a\nb\n")
+    assert assignment.AverageOfFile(path) == 0
+    assert capsys.readouterr().out == "No numbers\n"
+    path = make_file(tmp_path, "empty.txt", "")
+    assert assignment.AverageOfFile(path) == 0
+    assert capsys.readouterr().out == "No numbers\n"
 
 
 def test2_file_not_found(tmp_path, capsys):
-    assert assignment.ReadNumber(str(tmp_path / "missing.txt")) == -1
+    assert assignment.AverageOfFile(str(tmp_path / "missing.txt")) == -1
     assert capsys.readouterr().out == "File not found\n"
-    assert uses_try(assignment.ReadNumber), "ReadNumber() must use try / except."
+    assert uses_try(assignment.AverageOfFile), "AverageOfFile() must use try / except."
 
 
-def test2_not_a_number(tmp_path, capsys):
-    path = make_file(tmp_path, "word.txt", "hello\n")
-    assert assignment.ReadNumber(path) == -1
-    assert capsys.readouterr().out == "Not a number\n"
-    path = make_file(tmp_path, "decimal.txt", "3.5\n")
-    assert assignment.ReadNumber(path) == -1
-    assert capsys.readouterr().out == "Not a number\n"
-    path = make_file(tmp_path, "empty.txt", "")
-    assert assignment.ReadNumber(path) == -1
-    assert capsys.readouterr().out == "Not a number\n"
+def test3_add_score(tmp_path):
+    path = str(tmp_path / "scores.txt")
+    assert assignment.AddScore(path, "Anu", "85") == True
+    assert read_file(path) == "Anu,85\n"
+    assert assignment.AddScore(path, "Bat", "62") == True
+    assert read_file(path) == "Anu,85\nBat,62\n"
 
 
-def test3_save_message(tmp_path):
-    path = str(tmp_path / "message.txt")
-    assert assignment.SaveMessage(path, "Hello class") == True
-    assert read_file(path) == "Hello class"
+def test3_keeps_old_lines(tmp_path):
+    path = make_file(tmp_path, "scores.txt", "Tom,40\n")
+    assert assignment.AddScore(path, "Saraa", "90") == True
+    assert read_file(path) == "Tom,40\nSaraa,90\n"
 
 
-def test3_replaces_old_message(tmp_path):
-    path = make_file(tmp_path, "message.txt", "Old message")
-    assert assignment.SaveMessage(path, "New") == True
-    assert read_file(path) == "New"
+def test3_invalid_score(tmp_path, capsys):
+    path = make_file(tmp_path, "scores.txt", "Tom,40\n")
+    assert assignment.AddScore(path, "Anu", "eighty") == False
+    assert capsys.readouterr().out == "Invalid score\n"
+    assert assignment.AddScore(path, "Bat", "7.5") == False
+    assert capsys.readouterr().out == "Invalid score\n"
+    assert read_file(path) == "Tom,40\n"
 
 
 def test3_cannot_save(tmp_path, capsys):
-    path = str(tmp_path / "no_folder" / "message.txt")
-    assert assignment.SaveMessage(path, "Hello") == False
+    path = str(tmp_path / "no_folder" / "scores.txt")
+    assert assignment.AddScore(path, "Anu", "85") == False
     assert capsys.readouterr().out == "Cannot save\n"
-    assert assignment.SaveMessage(str(tmp_path), "Hello") == False
-    assert capsys.readouterr().out == "Cannot save\n"
-    assert uses_try(assignment.SaveMessage), "SaveMessage() must use try / except."
+    assert uses_try(assignment.AddScore), "AddScore() must use try / except."
 
 
-def test4_total(tmp_path):
-    path = make_file(tmp_path, "numbers.txt", "10\n20\n5\n-3\n")
-    assert assignment.TotalOfFile(path) == 32
-    path = make_file(tmp_path, "empty.txt", "")
-    assert assignment.TotalOfFile(path) == 0
+def test4_find_score(tmp_path):
+    path = make_file(tmp_path, "scores.txt", "Anu,85\nBat,62\nTom,40\n")
+    assert assignment.FindScore(path, "Anu") == 85
+    assert assignment.FindScore(path, "Tom") == 40
+    assert assignment.FindScore(path, "Saraa") == -1
 
 
 def test4_skips_bad_lines(tmp_path):
-    path = make_file(tmp_path, "numbers.txt", "10\nten\n\n2.5\n20\n")
-    assert assignment.TotalOfFile(path) == 30
-    path = make_file(tmp_path, "words.txt", "a\nb\n")
-    assert assignment.TotalOfFile(path) == 0
+    path = make_file(tmp_path, "scores.txt", "Bold\nAnu,abc\nNomin,70\nAnu,85\n")
+    assert assignment.FindScore(path, "Nomin") == 70
+    assert assignment.FindScore(path, "Anu") == 85
+    assert assignment.FindScore(path, "Bold") == -1
 
 
 def test4_file_not_found(tmp_path, capsys):
-    assert assignment.TotalOfFile(str(tmp_path / "missing.txt")) == -1
+    assert assignment.FindScore(str(tmp_path / "missing.txt"), "Anu") == -1
     assert capsys.readouterr().out == "File not found\n"
-    assert uses_try(assignment.TotalOfFile), "TotalOfFile() must use try / except."
+    assert uses_try(assignment.FindScore), "FindScore() must use try / except."
