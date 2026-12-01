@@ -1,5 +1,5 @@
-# Python File Handling with Exception Handling 1
- 
+# File Handling with Exception Handling 2
+
 Python File handling
 https://drive.google.com/file/d/1sIv9rb6PizW9sfts9eVu0BkLYWLjysiT/view
 
@@ -8,56 +8,39 @@ https://drive.google.com/file/d/1JaPWKbfL4jOw8IPTJo67dFypR-BhDm3t/view?usp=shari
 
 **Rules for this assignment**
 
-- **Every** function must use exception handling (`try` / `except`). A test
+- **Every** function must use exception handling (`try` / `except:`). A test
   checks for it.
 - Your program must **never crash** — catch the error and do what the exercise says.
 - Functions **return** their answer. Only print the messages the exercise asks for.
 - Always **close** a file when you have finished with it.
 
+## Before you start: try / except
 
-## Before you start: exceptions
-
-An **exception** is an error that happens while the program is **running**.
-If nothing catches it, the program **crashes**.
-
-    File = open("missing.txt", "r")    →  FileNotFoundError
-    Number = int("hello")              →  ValueError
-
-**Exception handling** means: *try* the risky code. If an exception happens,
-Python jumps to the `except` part instead of crashing.
+Put code that **might fail** inside `try:`. If it fails, Python jumps to
+`except:` instead of crashing.
 
     try:
         File = open("data.txt", "r")
         print(File.read())
         File.close()
-    except FileNotFoundError:
+    except:
         print("File not found")
 
-- The code in `try:` runs first.
-- If an exception happens, Python **stops** the `try:` part at that line and
-  runs the matching `except:` part.
-- If no exception happens, the `except:` part is skipped.
-
-**More than one `except`**
-
-One `try` can have several `except` blocks — one for each kind of error.
-Python runs the one that matches:
+One `except:` catches **every** error, so it cannot tell you *which* thing
+went wrong. If you need different messages, use a separate `try` for each step:
 
     try:
-        Age = int(input("Age: "))
-        print(100 / Age)
-    except ValueError:
-        print("That is not a whole number")
-    except ZeroDivisionError:
-        print("Age cannot be 0")
-
-**Exceptions you need today**
-
-| Exception | When it happens |
-|---|---|
-| `FileNotFoundError` | Opening a file for **reading** that does not exist |
-| `OSError` (also called `IOError`) | **Any** file problem — including a file that cannot be written |
-| `ValueError` | `int("hello")`, `int("3.5")`, `int("")` |
+        Mark = int(Text)
+    except:
+        print("Not a number")
+        return False
+    try:
+        File = open("marks.txt", "a")
+        File.write(str(Mark) + "\n")
+        File.close()
+    except:
+        print("Cannot save")
+        return False
 
 ---
 
@@ -65,27 +48,30 @@ Python runs the one that matches:
 
 **Problem:**
 
-`ReadFile(FileName)`
+`CountWords(FileName)`
 
-- Return **all** the text in the file as one string
-- If the file does not exist, output `File not found` and return `""`
+- Return the number of **words** in the file
+- Words are separated by spaces or new lines
+- If the file does not exist, output `File not found` and return `-1`
+
+*Hint:* `Text.split()` (with nothing in the brackets) splits on **any** spaces
+and new lines, and ignores extra spaces.
 
 **Example:**
 
-`hello.txt` contains:
+`story.txt` contains:
 
-    Hello
-    World
+    The cat sat
+    on the mat
 
     Input:
-      print(ReadFile("hello.txt"))
-      print(ReadFile("missing.txt"))
+      print(CountWords("story.txt"))
+      print(CountWords("missing.txt"))
 
     Output:
-      Hello
-      World
-
+      6
       File not found
+      -1
 
 ---
 
@@ -93,33 +79,38 @@ Python runs the one that matches:
 
 **Problem:**
 
-`ReadNumber(FileName)`
+`AverageOfFile(FileName)`
 
-The **first line** of the file should hold a whole number.
+The file holds one value on each line. Most are whole numbers, but some are not.
 
-- Return that number as an **integer**
+- Return the **average** of the whole numbers, rounded to 2 decimal places:
+  `round(Total / Count, 2)`
+- **Skip** any line that is not a whole number (use `try` / `except:` inside the loop)
+- If there are **no** whole numbers, `Total / Count` divides by 0 and fails.
+  Catch it, output `No numbers` and return `0`
 - If the file does not exist, output `File not found` and return `-1`
-- If the first line is not a whole number, output `Not a number` and return `-1`
-
-You need **two** `except` blocks — one for each error.
-
-*Hint:* `File.readline()` reads one line. Use `.strip()` before `int()`.
 
 **Example:**
 
-`number.txt` contains `42`. `word.txt` contains `hello`.
+`marks.txt` contains:
+
+    10
+    abc
+    20
 
     Input:
-      print(ReadNumber("number.txt"))
-      print(ReadNumber("missing.txt"))
-      print(ReadNumber("word.txt"))
+      print(AverageOfFile("marks.txt"))
+      print(AverageOfFile("words.txt"))
+      print(AverageOfFile("missing.txt"))
 
     Output:
-      42
+      15.0
+      No numbers
+      0
       File not found
       -1
-      Not a number
-      -1
+
+(`words.txt` has no whole numbers in it.)
 
 ---
 
@@ -127,29 +118,40 @@ You need **two** `except` blocks — one for each error.
 
 **Problem:**
 
-`SaveMessage(FileName, Message)`
+`AddScore(FileName, Name, Score)`
 
-- Write `Message` to the file (replace anything already in it)
+`Score` is a **string**, as if the user typed it in, for example `"85"`.
+
+- Change `Score` to an integer
+- **Add** the line `Name,Score` to the **end** of the file — keep the old lines
 - Return `True`
-- If the file cannot be written, output `Cannot save` and return `False`
+- If `Score` is not a whole number, output `Invalid score`, return `False`
+  and write **nothing**
+- If the file cannot be opened, output `Cannot save` and return `False`
 
-A file cannot be written when, for example, its **folder does not exist**.
-Catch `OSError` (or `IOError`) — it covers **every** file problem.
+*Hint:* use **two** `try` blocks — the first for `int(Score)`, the second for
+the file. Do the first one **before** you open the file, so a bad score writes nothing.
 
 **Example:**
 
+`scores.txt` contains `Tom,40`.
+
     Input:
-      print(SaveMessage("message.txt", "Hello class"))
-      print(SaveMessage("no_folder/message.txt", "Hello"))
+      print(AddScore("scores.txt", "Anu", "85"))
+      print(AddScore("scores.txt", "Bat", "eighty"))
+      print(AddScore("no_folder/scores.txt", "Anu", "85"))
 
     Output:
       True
+      Invalid score
+      False
       Cannot save
       False
 
-`message.txt` now contains:
+`scores.txt` now contains:
 
-    Hello class
+    Tom,40
+    Anu,85
 
 ---
 
@@ -157,35 +159,36 @@ Catch `OSError` (or `IOError`) — it covers **every** file problem.
 
 **Problem:**
 
-`TotalOfFile(FileName)`
+`FindScore(FileName, Name)`
 
-The file holds one value on each line. Most are whole numbers, but some are not.
+Each line of the file should be `Name,Score`.
 
-- Return the **total** of all the whole numbers in the file
-- **Skip** any line that is not a whole number — do not stop
+- Return the score (as an **integer**) of the first **valid** line for `Name`
+- Return `-1` if `Name` is not found
+- **Skip** bad lines — use `try` / `except:` inside the loop:
+    - no comma (`Bold`) → `Parts[1]` fails
+    - score is not a whole number (`Anu,abc`) → `int()` fails
 - If the file does not exist, output `File not found` and return `-1`
-
-*Hint:* put a **second** `try` / `except ValueError` **inside** the loop.
-Then a bad line is skipped and the loop carries on with the next line.
 
 **Example:**
 
-`numbers.txt` contains:
+`scores.txt` contains:
 
-    10
-    ten
-
-    2.5
-    20
+    Bold
+    Anu,abc
+    Nomin,70
+    Anu,85
 
     Input:
-      print(TotalOfFile("numbers.txt"))
-      print(TotalOfFile("missing.txt"))
+      print(FindScore("scores.txt", "Nomin"))
+      print(FindScore("scores.txt", "Anu"))
+      print(FindScore("scores.txt", "Bold"))
 
     Output:
-      30
-      File not found
+      70
+      85
       -1
 
----
+`Anu,abc` is skipped, so the answer for `Anu` comes from the line `Anu,85`.
 
+*Hint:* do not close the file inside the loop unless you are returning straight away.
