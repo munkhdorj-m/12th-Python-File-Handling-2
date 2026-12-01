@@ -3,25 +3,24 @@
 
 
 # Exercise 1
-def ReadFile(FileName):
+def CountWords(FileName):
     # Write your code here
     pass
 
 
 # Exercise 2
-def ReadNumber(FileName):
+def AverageOfFile(FileName):
     # Write your code here
     pass
 
 
 # Exercise 3
-def SaveMessage(FileName, Message):
+def AddScore(FileName, Name, Score):
     # Write your code here
     pass
 
 
 # Exercise 4
-def TotalOfFile(FileName):
+def FindScore(FileName, Name):
     # Write your code here
     pass
-
