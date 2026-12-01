@@ -5,15 +5,27 @@ import pytest
 HINTS = [
     ["No such file",
      "Your code crashed because the file does not exist.\n"
-     "Put open() inside  try:  and catch it with an  except  block."],
+     "Put open() inside  try:  and add an  except:  block."],
 
     ["Is a directory",
      "Your code crashed because the file could not be opened for writing.\n"
-     "Catch it with  except OSError:  (IOError is the same thing)."],
+     "Put open() inside  try:  and add an  except:  block."],
 
     ["invalid literal for int()",
      "int() was given text that is not a whole number, and your code crashed.\n"
-     "Put int() inside  try:  and catch it with  except ValueError:"],
+     "Put int() inside  try:  and add an  except:  block."],
+
+    ["division by zero",
+     "You divided by 0 - there were no numbers to count.\n"
+     "Put the division inside  try:  and add an  except:  block."],
+
+    ["closed file",
+     "You closed the file and then tried to read it again.\n"
+     "Only close the file when you have finished reading it."],
+
+    ["index out of range",
+     "A line had no comma, so Parts[1] does not exist.\n"
+     "Put that code inside  try:  and add an  except:  block."],
 
     ["'NoneType' object",
      "Something is None (nothing). A function probably forgot to 'return'\n"
